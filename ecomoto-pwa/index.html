@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14171C">
+<title>EcoMoto — manutenção e condução que poluem menos</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  :root{
+    --bg:#14171C; --surface:#1E232B; --surface-2:#252B34; --line:#2C333D;
+    --txt:#F2F4F7; --muted:#9AA4B2; --faint:#6B7480;
+    --hivis:#FFB020; --hivis-soft:#FFC53D; --eco:#2DD4A7; --eco-deep:#16876B;
+    --alert:#FF6B5E; --warn:#F7A53B;
+    --r:18px; --r-sm:12px;
+    --shadow:0 10px 30px -12px rgba(0,0,0,.55);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);color:var(--txt);
+    line-height:1.45;-webkit-font-smoothing:antialiased;
+    max-width:520px;margin:0 auto;position:relative;min-height:100%;
+    padding-bottom:84px;
+  }
+  /* ---------- Topbar ---------- */
+  .topbar{
+    position:sticky;top:0;z-index:20;
+    background:linear-gradient(180deg,#14171C 70%,rgba(20,23,28,.0));
+    padding:18px 20px 10px;
+  }
+  .brand{display:flex;align-items:center;gap:11px}
+  .mark{
+    width:38px;height:38px;border-radius:11px;flex:none;
+    background:var(--hivis);display:grid;place-items:center;
+    box-shadow:0 4px 14px -4px rgba(255,176,32,.6);
+  }
+  .mark svg{width:24px;height:24px}
+  .brand h1{font-size:19px;font-weight:800;letter-spacing:-.02em}
+  .brand .tag{font-size:11.5px;color:var(--muted);font-weight:500;letter-spacing:.01em}
+  .eyebrow{
+    font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--hivis);margin-bottom:7px;display:block;
+  }
+  /* ---------- Views ---------- */
+  main{padding:6px 16px 24px}
+  .view{display:none;animation:fade .25s ease}
+  .view.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  .card{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
+    padding:18px;margin-bottom:14px;box-shadow:var(--shadow);
+  }
+  .card h2{font-size:15px;font-weight:700;letter-spacing:-.01em}
+  .card .sub{font-size:12.5px;color:var(--muted);margin-top:3px}
+
+  /* ---------- Gauge (painel da moto) ---------- */
+  .gauge-wrap{display:flex;flex-direction:column;align-items:center;padding:6px 0 2px}
+  .gauge{position:relative;width:210px;height:128px}
+  .gauge svg{width:210px;height:128px;overflow:visible}
+  .gauge .read{position:absolute;left:0;right:0;bottom:6px;text-align:center}
+  .gauge .km{font-size:38px;font-weight:800;letter-spacing:-.03em;line-height:1}
+  .gauge .km small{font-size:15px;font-weight:600;color:var(--muted)}
+  .gauge .lbl{font-size:11.5px;color:var(--muted);margin-top:3px;text-transform:uppercase;letter-spacing:.1em;font-weight:700}
+  .status-pill{
+    display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;
+    padding:6px 13px;border-radius:999px;margin-top:12px;
+  }
+  .status-ok{background:rgba(45,212,167,.13);color:var(--eco)}
+  .status-soon{background:rgba(247,165,59,.14);color:var(--warn)}
+  .status-late{background:rgba(255,107,94,.14);color:var(--alert)}
+  .dot{width:8px;height:8px;border-radius:50%;background:currentColor}
+
+  /* ---------- Inputs ---------- */
+  label.field{display:block;margin-top:12px}
+  label.field .cap{font-size:12px;color:var(--muted);font-weight:600;margin-bottom:6px;display:block}
+  input[type=number],input[type=text]{
+    width:100%;background:var(--surface-2);border:1px solid var(--line);
+    color:var(--txt);font-size:16px;font-weight:600;padding:13px 14px;border-radius:var(--r-sm);
+    font-family:inherit;
+  }
+  input:focus{outline:2px solid var(--hivis);outline-offset:1px;border-color:transparent}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+  button{font-family:inherit;cursor:pointer;border:none}
+  .btn{
+    width:100%;background:var(--hivis);color:#1a1205;font-weight:800;font-size:15px;
+    padding:14px;border-radius:var(--r-sm);margin-top:14px;letter-spacing:.01em;
+    transition:transform .08s ease,filter .15s ease;
+  }
+  .btn:active{transform:scale(.985)}
+  .btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--line);font-weight:600}
+
+  /* ---------- Checklist ---------- */
+  .check{
+    display:flex;align-items:center;gap:13px;padding:14px;border:1px solid var(--line);
+    border-radius:var(--r-sm);background:var(--surface);margin-bottom:9px;transition:border-color .15s;
+  }
+  .check.done{border-color:rgba(45,212,167,.45);background:linear-gradient(180deg,rgba(45,212,167,.06),transparent)}
+  .check .box{
+    width:26px;height:26px;border-radius:8px;border:2px solid var(--faint);flex:none;
+    display:grid;place-items:center;transition:.15s;
+  }
+  .check.done .box{background:var(--eco);border-color:var(--eco)}
+  .check .box svg{width:15px;height:15px;opacity:0;transition:.15s}
+  .check.done .box svg{opacity:1}
+  .check .info{flex:1;min-width:0}
+  .check .info .name{font-size:14.5px;font-weight:700}
+  .check .info .meta{font-size:11.5px;color:var(--muted);margin-top:2px}
+  .check.done .info .meta{color:var(--eco)}
+  .chip{font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:999px;letter-spacing:.04em;flex:none}
+  .chip.late{background:rgba(255,107,94,.16);color:var(--alert)}
+  .chip.soon{background:rgba(247,165,59,.16);color:var(--warn)}
+
+  /* ---------- Tips ---------- */
+  .tip{display:flex;gap:13px;padding:15px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);margin-bottom:10px}
+  .tip .ic{width:40px;height:40px;border-radius:11px;flex:none;display:grid;place-items:center;background:var(--surface-2)}
+  .tip .ic svg{width:22px;height:22px}
+  .tip h3{font-size:14px;font-weight:700;margin-bottom:3px}
+  .tip p{font-size:12.5px;color:var(--muted)}
+
+  /* ---------- Impact ---------- */
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:4px}
+  .stat{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-sm);padding:14px}
+  .stat .v{font-size:25px;font-weight:800;letter-spacing:-.03em;line-height:1}
+  .stat .v.eco{color:var(--eco)}
+  .stat .u{font-size:11px;color:var(--muted);margin-top:5px;font-weight:600;line-height:1.3}
+  .note{font-size:11px;color:var(--faint);margin-top:13px;line-height:1.5;border-top:1px solid var(--line);padding-top:11px}
+  .slider-cap{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);font-weight:600;margin:14px 0 6px}
+  .slider-cap b{color:var(--eco)}
+  input[type=range]{width:100%;accent-color:var(--eco);height:26px}
+
+  /* ---------- Bottom nav ---------- */
+  nav.tabs{
+    position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;z-index:30;
+    background:rgba(20,23,28,.92);backdrop-filter:blur(14px);
+    border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);
+    padding:8px 6px calc(8px + env(safe-area-inset-bottom));
+  }
+  nav.tabs button{
+    background:none;display:flex;flex-direction:column;align-items:center;gap:4px;
+    color:var(--faint);font-size:10.5px;font-weight:700;padding:5px 0;letter-spacing:.02em;
+  }
+  nav.tabs button svg{width:23px;height:23px}
+  nav.tabs button.on{color:var(--hivis)}
+
+  .install{
+    display:none;align-items:center;gap:11px;background:rgba(255,176,32,.1);
+    border:1px solid rgba(255,176,32,.3);border-radius:var(--r-sm);padding:12px 14px;margin-bottom:14px;
+  }
+  .install p{font-size:12.5px;color:var(--hivis-soft);font-weight:600;flex:1}
+  .install button{background:var(--hivis);color:#1a1205;font-weight:800;font-size:12.5px;padding:9px 14px;border-radius:9px}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#1a1205" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="5.5" cy="17" r="3.2"/><circle cx="18.5" cy="17" r="3.2"/>
+        <path d="M8.7 17h6.6M15 17l-3.4-6.5H8.2M13.4 10.5l2-3h2.6"/>
+      </svg>
+    </div>
+    <div>
+      <h1>EcoMoto</h1>
+      <span class="tag">Sua moto em dia. Cidade com menos poluição.</span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ===== INÍCIO ===== -->
+  <section class="view active" id="v-inicio">
+    <div class="install" id="install">
+      <p>Instale o EcoMoto na tela inicial e use offline.</p>
+      <button id="installBtn">Instalar</button>
+    </div>
+
+    <div class="card">
+      <span class="eyebrow">Painel da moto</span>
+      <div class="gauge-wrap">
+        <div class="gauge">
+          <svg viewBox="0 0 210 128">
+            <path d="M18 120 A87 87 0 0 1 192 120" fill="none" stroke="#2C333D" stroke-width="14" stroke-linecap="round"/>
+            <path id="gaugeArc" d="M18 120 A87 87 0 0 1 192 120" fill="none" stroke="#2DD4A7" stroke-width="14" stroke-linecap="round"/>
+          </svg>
+          <div class="read">
+            <div class="km" id="gaugeKm">—<small> km</small></div>
+            <div class="lbl">até a próxima revisão</div>
+          </div>
+        </div>
+        <span class="status-pill status-ok" id="gaugeStatus"><span class="dot"></span> Tudo em dia</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Quilometragem atual</h2>
+      <p class="sub">Registre o hodômetro para acompanhar as revisões.</p>
+      <div class="row2">
+        <label class="field"><span class="cap">KM atual</span>
+          <input type="number" id="kmAtual" inputmode="numeric" placeholder="ex: 32400"></label>
+        <label class="field"><span class="cap">KM da última revisão</span>
+          <input type="number" id="kmRevisao" inputmode="numeric" placeholder="ex: 30000"></label>
+      </div>
+      <label class="field"><span class="cap">Intervalo de revisão (km)</span>
+        <input type="number" id="kmIntervalo" inputmode="numeric" placeholder="ex: 3000"></label>
+      <button class="btn" id="salvarKm">Salvar quilometragem</button>
+    </div>
+
+    <div class="card" id="resumoCard">
+      <h2>Resumo de manutenção</h2>
+      <p class="sub" id="resumoTxt">Marque os itens na aba Checklist.</p>
+    </div>
+  </section>
+
+  <!-- ===== CHECKLIST ===== -->
+  <section class="view" id="v-check">
+    <span class="eyebrow">Checklist preventivo</span>
+    <div class="card">
+      <h2>Itens que afetam consumo e emissões</h2>
+      <p class="sub">Toque para marcar como revisado. Salvo no seu aparelho, sem cadastro.</p>
+    </div>
+    <div id="checklist"></div>
+    <button class="btn ghost" id="resetCheck">Reiniciar checklist</button>
+  </section>
+
+  <!-- ===== CONDUÇÃO ===== -->
+  <section class="view" id="v-cond">
+    <span class="eyebrow">Condução ecológica</span>
+    <div class="card">
+      <h2>Pilotar gastando menos combustível</h2>
+      <p class="sub">Hábitos simples reduzem consumo, emissão e desgaste.</p>
+    </div>
+    <div id="tips"></div>
+  </section>
+
+  <!-- ===== IMPACTO ===== -->
+  <section class="view" id="v-imp">
+    <span class="eyebrow">Indicador ambiental</span>
+    <div class="card">
+      <h2>Estimativa de consumo e emissão</h2>
+      <p class="sub">Cálculo educativo a partir dos seus dados de uso.</p>
+      <div class="row2">
+        <label class="field"><span class="cap">Rodagem por mês (km)</span>
+          <input type="number" id="impKm" inputmode="numeric" placeholder="ex: 2500"></label>
+        <label class="field"><span class="cap">Consumo (km/L)</span>
+          <input type="number" id="impCons" inputmode="numeric" placeholder="ex: 35"></label>
+      </div>
+      <div class="slider-cap"><span>Economia com manutenção em dia</span><b id="ecoPct">7%</b></div>
+      <input type="range" id="impSlider" min="0" max="15" value="7">
+      <button class="btn" id="calcImp">Calcular</button>
+
+      <div class="stat-grid" id="impOut" style="margin-top:16px">
+        <div class="stat"><div class="v" id="outLitros">—</div><div class="u">litros/mês</div></div>
+        <div class="stat"><div class="v" id="outCo2">—</div><div class="u">kg de CO₂/mês</div></div>
+        <div class="stat"><div class="v eco" id="outLitrosEco">—</div><div class="u">litros/mês com revisão em dia</div></div>
+        <div class="stat"><div class="v eco" id="outCo2Eco">—</div><div class="u">kg de CO₂ evitados/ano</div></div>
+      </div>
+      <p class="note" id="impNote">
+        Estimativa educativa. Emissão calculada pelo fator de referência de ≈2,3 kg de CO₂ por litro de
+        gasolina queimada. A redução por manutenção é um parâmetro ajustável (não uma medição do seu
+        veículo) — itens como filtro de ar sujo, pneus descalibrados e motor desregulado elevam o consumo,
+        então mantê-los em dia tende a reduzir gasto e emissão.
+      </p>
+    </div>
+  </section>
+</main>
+
+<nav class="tabs">
+  <button class="on" data-go="inicio">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v9h14v-9"/></svg>
+    Início</button>
+  <button data-go="check">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h11M4 12h11M4 18h7"/><path d="m18 6 2 2 3-3"/></svg>
+    Checklist</button>
+  <button data-go="cond">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="17" r="3"/><circle cx="18.5" cy="17" r="3"/><path d="M8.5 17h6.7L12 11H8.5M15 11l1.8-2.7H19"/></svg>
+    Condução</button>
+  <button data-go="imp">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16M8 16v-4M12 16V8M16 16v-7"/></svg>
+    Impacto</button>
+</nav>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
+const store={
+  get(k,d){try{return JSON.parse(localStorage.getItem('ecomoto:'+k))??d}catch(e){return d}},
+  set(k,v){localStorage.setItem('ecomoto:'+k,JSON.stringify(v))}
+};
+
+/* ---------- Navegação ---------- */
+const views={inicio:'#v-inicio',check:'#v-check',cond:'#v-cond',imp:'#v-imp'};
+$$('nav.tabs button').forEach(b=>b.addEventListener('click',()=>{
+  const go=b.dataset.go;
+  $$('.view').forEach(v=>v.classList.remove('active'));
+  $(views[go]).classList.add('active');
+  $$('nav.tabs button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');
+  window.scrollTo({top:0,behavior:'smooth'});
+}));
+
+/* ---------- Quilometragem / painel ---------- */
+function renderGauge(){
+  const at=store.get('kmAtual',null), rev=store.get('kmRevisao',null), iv=store.get('kmIntervalo',3000);
+  const arc=$('#gaugeArc'), len=273; // comprimento aproximado do arco
+  if(at==null||rev==null){
+    $('#gaugeKm').innerHTML='—<small> km</small>';
+    arc.style.strokeDasharray=`0 ${len}`;
+    setStatus('soon','Informe a quilometragem');
+    return;
+  }
+  const rodado=Math.max(0,at-rev);
+  const restante=Math.max(0,iv-rodado);
+  const frac=Math.min(1,Math.max(0,restante/iv));
+  $('#gaugeKm').innerHTML=`${restante.toLocaleString('pt-BR')}<small> km</small>`;
+  arc.style.strokeDasharray=`${frac*len} ${len}`;
+  let color='var(--eco)';
+  if(restante<=0){setStatus('late','Revisão vencida');color='var(--alert)';}
+  else if(frac<=0.2){setStatus('soon','Revisão próxima');color='var(--warn)';}
+  else setStatus('ok','Tudo em dia');
+  arc.setAttribute('stroke',color);
+}
+function setStatus(type,txt){
+  const el=$('#gaugeStatus');
+  el.className='status-pill status-'+(type==='ok'?'ok':type==='late'?'late':'soon');
+  el.innerHTML=`<span class="dot"></span> ${txt}`;
+}
+function loadKmInputs(){
+  $('#kmAtual').value=store.get('kmAtual','')??'';
+  $('#kmRevisao').value=store.get('kmRevisao','')??'';
+  $('#kmIntervalo').value=store.get('kmIntervalo',3000);
+}
+$('#salvarKm').addEventListener('click',()=>{
+  store.set('kmAtual', +$('#kmAtual').value||0);
+  store.set('kmRevisao', +$('#kmRevisao').value||0);
+  store.set('kmIntervalo', +$('#kmIntervalo').value||3000);
+  renderGauge();
+  $('#salvarKm').textContent='Salvo ✓';
+  setTimeout(()=>$('#salvarKm').textContent='Salvar quilometragem',1300);
+});
+
+/* ---------- Checklist ---------- */
+const itens=[
+  {id:'oleo',name:'Óleo do motor',meta:'Motor desregulado gasta mais e polui mais'},
+  {id:'filtro',name:'Filtro de ar',meta:'Filtro sujo aumenta consumo e emissão'},
+  {id:'vela',name:'Vela de ignição',meta:'Vela gasta piora a combustão'},
+  {id:'pneus',name:'Calibragem dos pneus',meta:'Pneu murcho aumenta o gasto de combustível'},
+  {id:'corrente',name:'Relação e corrente',meta:'Transmissão folgada desperdiça energia'},
+  {id:'freios',name:'Freios',meta:'Segurança e desgaste sob controle'},
+  {id:'escape',name:'Escapamento',meta:'Escape irregular emite mais e gera ruído'},
+];
+function renderCheck(){
+  const state=store.get('check',{}), box=$('#checklist'); box.innerHTML='';
+  itens.forEach(it=>{
+    const done=!!state[it.id];
+    const el=document.createElement('div');
+    el.className='check'+(done?' done':'');
+    el.innerHTML=`
+      <div class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#0c1c16" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></div>
+      <div class="info"><div class="name">${it.name}</div><div class="meta">${done?'Revisado':it.meta}</div></div>`;
+    el.addEventListener('click',()=>{state[it.id]=!state[it.id];store.set('check',state);renderCheck();renderResumo();});
+    box.appendChild(el);
+  });
+}
+$('#resetCheck').addEventListener('click',()=>{store.set('check',{});renderCheck();renderResumo();});
+function renderResumo(){
+  const state=store.get('check',{});
+  const pend=itens.filter(i=>!state[i.id]);
+  const t=$('#resumoTxt');
+  if(pend.length===0){t.innerHTML='Todos os <b style="color:var(--eco)">7 itens revisados</b>. Moto rodando eficiente. ✓';}
+  else{t.innerHTML=`<b style="color:var(--warn)">${pend.length} ${pend.length===1?'item pendente':'itens pendentes'}</b>: ${pend.map(p=>p.name).join(', ')}.`;}
+}
+
+/* ---------- Dicas ---------- */
+const dicas=[
+  {t:'Acelere de forma gradual',d:'Arrancadas bruscas podem aumentar bastante o consumo. Acelere suave até a velocidade de cruzeiro.'},
+  {t:'Mantenha velocidade constante',d:'Antecipe semáforos e o fluxo para evitar frear e acelerar o tempo todo.'},
+  {t:'Pneus calibrados',d:'Pneu na pressão certa diminui o esforço do motor e o gasto de combustível.'},
+  {t:'Evite marcha lenta parada',d:'Em paradas longas, desligar o motor evita queima de combustível à toa.'},
+  {t:'Planeje a rota',d:'Rotas mais curtas e com menos congestionamento reduzem tempo de motor ligado e emissão.'},
+  {t:'Marcha adequada',d:'Andar na marcha certa para a velocidade evita forçar o motor e gastar mais.'},
+];
+function renderTips(){
+  const box=$('#tips'); box.innerHTML='';
+  const ic='<svg viewBox="0 0 24 24" fill="none" stroke="#2DD4A7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V18h6v-1.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2Z"/></svg>';
+  dicas.forEach(d=>{
+    const el=document.createElement('div');
+    el.className='tip';
+    el.innerHTML=`<div class="ic">${ic}</div><div><h3>${d.t}</h3><p>${d.d}</p></div>`;
+    box.appendChild(el);
+  });
+}
+
+/* ---------- Impacto ---------- */
+const FATOR_CO2=2.3; // kg CO2 por litro de gasolina (fator de referência)
+$('#impSlider').addEventListener('input',e=>$('#ecoPct').textContent=e.target.value+'%');
+$('#calcImp').addEventListener('click',()=>{
+  const km=+$('#impKm').value, cons=+$('#impCons').value, pct=+$('#impSlider').value/100;
+  if(!km||!cons){$('#impNote').style.color='var(--alert)';setTimeout(()=>$('#impNote').style.color='',1500);return;}
+  const litros=km/cons, co2=litros*FATOR_CO2;
+  const litrosEco=litros*(1-pct), co2EvitadoAno=(co2-litrosEco*FATOR_CO2)*12;
+  const f=n=>n.toLocaleString('pt-BR',{maximumFractionDigits:1});
+  $('#outLitros').textContent=f(litros);
+  $('#outCo2').textContent=f(co2);
+  $('#outLitrosEco').textContent=f(litrosEco);
+  $('#outCo2Eco').textContent=f(co2EvitadoAno);
+  store.set('imp',{km,cons,pct:+$('#impSlider').value});
+});
+function loadImp(){
+  const d=store.get('imp',null); if(!d)return;
+  $('#impKm').value=d.km; $('#impCons').value=d.cons;
+  $('#impSlider').value=d.pct; $('#ecoPct').textContent=d.pct+'%';
+  $('#calcImp').click();
+}
+
+/* ---------- Instalar PWA ---------- */
+let deferred=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('#install').style.display='flex';});
+$('#installBtn').addEventListener('click',async()=>{if(deferred){deferred.prompt();await deferred.userChoice;deferred=null;$('#install').style.display='none';}});
+
+/* ---------- Init ---------- */
+loadKmInputs(); renderGauge(); renderCheck(); renderResumo(); renderTips(); loadImp();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});}
+</script>
+</body>
+</html>
